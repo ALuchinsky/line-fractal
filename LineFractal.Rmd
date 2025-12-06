@@ -28,7 +28,7 @@ active_lines <- rbind(active_lines, c(0, 0, 1, 0))
 ```
 
 ```{r}
-step_simulation(debug = FALSE) %>% 
+step_simulation(debug = FALSE, deleted_window = 100)
 plot_segments_optimized()
 ```
 

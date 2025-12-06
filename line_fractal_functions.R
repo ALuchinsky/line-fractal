@@ -141,7 +141,7 @@ segments_intersect <- function(L1, L2) {
 }
 
 # delete lines if they are intersecting
-delete_intersecting_lines <- function(debug_print = FALSE) {
+delete_intersecting_lines <- function(debug_print = FALSE, deleted_window = NA) {
   n_lines <- nrow(active_lines)
   to_delete <- c()
   for(i in 1:(n_lines-1)) {
@@ -154,7 +154,13 @@ delete_intersecting_lines <- function(debug_print = FALSE) {
         to_delete <- c(to_delete, i, j)
       }
     }
-    for(iD in 1:nrow(deleted_lines)) {
+    iD_max = nrow(deleted_lines)
+    if(is.na(deleted_window)) {
+      iD_min = 1
+    } else {
+      iD_min = max(1, iD_max - deleted_window)
+    }
+    for(iD in iD_min:iD_max) {
       intersects = segments_intersect(active_lines[i,], deleted_lines[iD,])
       if(intersects) {
         if(debug_print) {
@@ -171,13 +177,13 @@ delete_intersecting_lines <- function(debug_print = FALSE) {
   }
 }
 
-step_simulation <- function(phi = pi/6, rat=1, debug = FALSE) {
+step_simulation <- function(phi = pi/6, rat=1, debug = FALSE, deleted_window = NA) {
   while(nrow(active_lines)>0) {
     split_line(1, phi = phi, rat = rat)
   }
   active_lines <<- rbind(active_lines, added_lines)
   added_lines <<- matrix(nrow = 0, ncol = 4)
-  delete_intersecting_lines(debug = debug)
+  delete_intersecting_lines(debug = debug, deleted_window = deleted_window)
   n_itterations <<- n_itterations + 1
 }
 
