@@ -23,11 +23,30 @@ library(progress)
 
 
 ```{r}
-active_lines <<- matrix(nrow = 0, ncol = 4)
-added_lines <<- matrix(nrow = 0, ncol = 4)
-deleted_lines <<- matrix(nrow = 0, ncol = 4)
-
+reset_data()
 active_lines <- rbind(active_lines, c(0, 0, 1, 0))
+```
+
+```{r}
+step_simulation(debug = FALSE) %>% 
+plot_segments_optimized()
+```
+
+
+```{r}
+for(iA in 1:nrow(active_lines)) {
+  for(iD in 1:nrow(deleted_lines)) {
+    intersec = segments_intersect(active_lines[iA,], deleted_lines[iD,])
+    if(intersec) {
+      cat("Found intersection between active line ", iA, " and deleted line ", iD, "\n")
+    }
+  }
+}
+```
+
+
+
+```{r}
 n_it <- 10
 pb <- progress::progress_bar$new(total = n_it)
 for(iev in 1:n_it) {

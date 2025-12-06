@@ -1,3 +1,11 @@
+reset_data <- function() {
+  deleted_lines <<- matrix(nrow = 0, ncol = 4)
+  active_lines <<- matrix(c(0, 0, 1, 0), nrow = 1, ncol = 4)
+  added_lines <<- matrix(nrow = 0, ncol = 4)
+  n_itterations <<- 0
+}
+
+
 # return limits of one line array
 get_limits_one <- function(lines_array) {
   return(c(
@@ -48,7 +56,7 @@ plot_all <- function(list_of_lines_arrays = NA) {
   grid()
 }
 
-library(plotly)
+suppressPackageStartupMessages(library(plotly))
 
 # plot_ly version of the plot_all function
 plot_all_plotly <- function() {
@@ -75,6 +83,7 @@ plot_all_plotly <- function() {
     }
   }
   
+  p <- p %>% plotly::layout(title = paste(" Itteration #", n_itterations))
   p
 }
 
@@ -105,7 +114,9 @@ cross_product_2d <- function(Ax, Ay, Bx, By, Cx, Cy) {
 }
 
 # Main function to check if two segments (A,B) and (C,D) intersect
-segments_intersect <- function(xs1, ys1, xe1, ye1, xs2, ys2, xe2, ye2) {
+segments_intersect <- function(L1, L2) {
+  xs1 <- L1[1]; ye1 <- L1[4]; xe1 <- L1[3]; ys1 <- L1[2];
+  xs2 <- L2[1]; ye2 <- L2[4]; xe2 <- L2[3]; ys2 <- L2[2];
   # Define points
   A <- list(x = xs1, y = ys1)
   B <- list(x = xe1, y = ye1)
@@ -135,15 +146,21 @@ delete_intersecting_lines <- function(debug_print = FALSE) {
   to_delete <- c()
   for(i in 1:(n_lines-1)) {
     for(j in (i+1):n_lines) {
-      intersects = segments_intersect(
-        active_lines[i,1], active_lines[i,2], active_lines[i,3], active_lines[i,4],
-        active_lines[j,1], active_lines[j,2], active_lines[j,3], active_lines[j,4]
-      )
+      intersects = segments_intersect(active_lines[i,], active_lines[j,])
       if(intersects) {
         if(debug_print) {
           cat("Deleting intersect of lines ",i, j, "\n")
         }
         to_delete <- c(to_delete, i, j)
+      }
+    }
+    for(iD in 1:nrow(deleted_lines)) {
+      intersects = segments_intersect(active_lines[i,], deleted_lines[iD,])
+      if(intersects) {
+        if(debug_print) {
+          cat("Deleting intersect of active line ",i," with deleted line ", iD, "\n")
+        }
+        to_delete <- c(to_delete, i)
       }
     }
   }
@@ -154,18 +171,22 @@ delete_intersecting_lines <- function(debug_print = FALSE) {
   }
 }
 
-step_simulation <- function(phi = pi/6, rat=1) {
+step_simulation <- function(phi = pi/6, rat=1, debug = FALSE) {
   while(nrow(active_lines)>0) {
     split_line(1, phi = phi, rat = rat)
   }
   active_lines <<- rbind(active_lines, added_lines)
   added_lines <<- matrix(nrow = 0, ncol = 4)
-  delete_intersecting_lines()
+  delete_intersecting_lines(debug = debug)
+  n_itterations <<- n_itterations + 1
 }
 
-plot_segments_optimized <- function(segments_data) {
+plot_segments_optimized <- function(segments_data = NA) {
   # segments_data is expected to be a matrix/dataframe where each row is:
   # [xs, ys, xe, ye]
+  if( is.na(segments_data) ) {
+    segments_data <- rbind(deleted_lines, active_lines, added_lines)
+  }
   
   # Initialize empty vectors for all X and Y coordinates
   all_x_coords <- c()
@@ -194,7 +215,7 @@ plot_segments_optimized <- function(segments_data) {
     hoverinfo = 'none' # Optional: turn off hover info for speed
   ) %>%
     layout(
-      title = "Efficient Segment Plot (Single Trace)",
+      title = paste(" Itteration #", n_itterations),
       showlegend = FALSE
     )
   
