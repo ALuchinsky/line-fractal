@@ -1,3 +1,7 @@
+suppressPackageStartupMessages(library(ggplot2))
+suppressPackageStartupMessages(library(magrittr))
+
+
 reset_data <- function() {
   deleted_lines <<- matrix(nrow = 0, ncol = 4)
   active_lines <<- matrix(c(0, 0, 1, 0), nrow = 1, ncol = 4)
@@ -225,5 +229,29 @@ plot_segments_optimized <- function(segments_data = NA) {
       showlegend = FALSE
     )
   
+  return(p)
+}
+
+plot_all_ggplot <- function(segments_data = NA, xlims = c(-11, 20), ylims = c(-20,20)) {
+  # segments_data is expected to be a matrix/dataframe where each row is:
+  # [xs, ys, xe, ye]
+  if( is.na(segments_data) ) {
+    segments_data <- rbind(deleted_lines, active_lines, added_lines)
+  }
+  
+  df <- data.frame(segments_data)
+  # cat("[DEBUG] Number of segments to plot:", nrow(df), "\n")
+  colnames(df) <- c("xs", "ys", "xe", "ye")
+  
+  p <- ggplot(df) +
+    geom_segment(aes(x=xs, y=ys, xend=xe, yend=ye)) +
+    coord_fixed() +
+    ggtitle(paste(" Itteration #", n_itterations))
+  if(!any(is.na(xlims))) {
+    p <- p + xlim(xlims)
+  }
+  if(!any(is.na(ylims))) {
+    p <- p + ylim(ylims)
+  }
   return(p)
 }

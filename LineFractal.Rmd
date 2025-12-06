@@ -29,9 +29,25 @@ active_lines <- rbind(active_lines, c(0, 0, 1, 0))
 
 ```{r}
 step_simulation(debug = FALSE, deleted_window = 100)
+plot_all_ggplot()
+```
+
+
+```{r}
 plot_segments_optimized()
 ```
 
+
+```{r}
+library(ggplot2)
+library(magrittr)
+```
+
+```{r}
+step_simulation(debug = TRUE)
+p <- plot_all_ggplot()
+p
+```
 
 ```{r}
 for(iA in 1:nrow(active_lines)) {
