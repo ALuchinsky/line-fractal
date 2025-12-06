@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 # Code
 
 ```{r}
-source("./line_fractal_functions.R")
+source("./line_fractals_app/line_fractal_functions.R")
 ```
 
 
