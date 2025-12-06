@@ -24,7 +24,6 @@ library(progress)
 
 ```{r}
 reset_data()
-active_lines <- rbind(active_lines, c(0, 0, 1, 0))
 ```
 
 ```{r}

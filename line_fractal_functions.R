@@ -3,9 +3,10 @@ suppressPackageStartupMessages(library(magrittr))
 
 
 reset_data <- function() {
-  deleted_lines <<- matrix(nrow = 0, ncol = 4)
-  active_lines <<- matrix(c(0, 0, 1, 0), nrow = 1, ncol = 4)
-  added_lines <<- matrix(nrow = 0, ncol = 4)
+  # columns of all lines tables: xs, ys, xe, ye, alpha
+  deleted_lines <<- matrix(nrow = 0, ncol = 5)
+  active_lines <<- matrix(c(0, 0, 1, 0, 1), nrow = 1, ncol = 5)
+  added_lines <<- matrix(nrow = 0, ncol = 5)
   n_itterations <<- 0
 }
 
@@ -97,10 +98,12 @@ split_line <- function(i, phi = pi/6, rat = 0.8) {
   phi0 <- atan2( active_lines[i,4]-active_lines[i,2], active_lines[i,3]-active_lines[i,1])
   len <- sqrt( (active_lines[i,4]-active_lines[i,2])^2 + (active_lines[i,3]-active_lines[i,1])^2 )
   L1 = c( active_lines[i,3], active_lines[i, 4], 
-          active_lines[i,3]+len*cos(phi0 + phi/2), active_lines[i, 4]+len*sin(phi0 + phi/2)
+          active_lines[i,3]+len*cos(phi0 + phi/2), active_lines[i, 4]+len*sin(phi0 + phi/2),
+          1
   )
   L2 = c( active_lines[i,3], active_lines[i, 4], 
-          active_lines[i,3]+cos(phi0 - phi/2), active_lines[i, 4]+sin(phi0 - phi/2)
+          active_lines[i,3]+cos(phi0 - phi/2), active_lines[i, 4]+sin(phi0 - phi/2),
+          1
   )
   added_lines <<- rbind(added_lines, L1)
   added_lines <<- rbind(added_lines, L2)
@@ -108,7 +111,7 @@ split_line <- function(i, phi = pi/6, rat = 0.8) {
   active_lines <<- active_lines[-i, ]
   
   if(!is.matrix(active_lines)) {
-    active_lines <<- matrix(active_lines, ncol=4)
+    active_lines <<- matrix(active_lines, ncol = 5)
   }
 }
 
@@ -186,7 +189,7 @@ step_simulation <- function(phi = pi/6, rat=1, debug = FALSE, deleted_window = N
     split_line(1, phi = phi, rat = rat)
   }
   active_lines <<- rbind(active_lines, added_lines)
-  added_lines <<- matrix(nrow = 0, ncol = 4)
+  added_lines <<- matrix(nrow = 0, ncol = 5)
   delete_intersecting_lines(debug = debug, deleted_window = deleted_window)
   n_itterations <<- n_itterations + 1
 }
@@ -234,14 +237,14 @@ plot_segments_optimized <- function(segments_data = NA) {
 
 plot_all_ggplot <- function(segments_data = NA, xlims = c(-11, 20), ylims = c(-20,20)) {
   # segments_data is expected to be a matrix/dataframe where each row is:
-  # [xs, ys, xe, ye]
+  # [xs, ys, xe, ye, alpha]
   if( is.na(segments_data) ) {
     segments_data <- rbind(deleted_lines, active_lines, added_lines)
   }
   
   df <- data.frame(segments_data)
   # cat("[DEBUG] Number of segments to plot:", nrow(df), "\n")
-  colnames(df) <- c("xs", "ys", "xe", "ye")
+  colnames(df) <- c("xs", "ys", "xe", "ye", "alpha")
   
   p <- ggplot(df) +
     geom_segment(aes(x=xs, y=ys, xend=xe, yend=ye)) +
