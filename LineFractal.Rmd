@@ -1,0 +1,110 @@
+---
+title: "Line fractal"
+output: html_document
+date: "2025-12-05"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Code
+
+```{r}
+source("./line_fractal_functions.R")
+```
+
+
+```{r}
+library(progress)
+```
+
+
+
+
+```{r}
+active_lines <<- matrix(nrow = 0, ncol = 4)
+added_lines <<- matrix(nrow = 0, ncol = 4)
+deleted_lines <<- matrix(nrow = 0, ncol = 4)
+
+active_lines <- rbind(active_lines, c(0, 0, 1, 0))
+n_it <- 10
+pb <- progress::progress_bar$new(total = n_it)
+for(iev in 1:n_it) {
+  pb$tick()
+  step_simulation(phi=pi/6)
+}
+plot_segments_optimized(
+  rbind(deleted_lines, active_lines, added_lines)
+  )
+
+```
+
+```{r}
+# Generate the fast plot
+step_simulation(phi=pi/6)
+```
+
+
+```{r}
+plot_segments_optimized(
+  rbind(deleted_lines, active_lines, added_lines)
+  )
+```
+
+
+```{r}
+plot_all_plotly()
+```
+
+
+
+# Backup
+
+```{r}
+find_intersection_and_segments <- function(xs1, ys1, xe1, ye1, xs2, ys2, xe2, ye2) {
+  # Direction vectors
+  dx1 <- xe1 - xs1
+  dy1 <- ye1 - ys1
+  dx2 <- xe2 - xs2
+  dy2 <- ye2 - ys2
+  
+  # Difference between starting points
+  dx_start <- xs2 - xs1
+  dy_start <- ys2 - ys1
+  
+  # Denominator for t calculation (cross product of direction vectors)
+  denominator <- dx1 * dy2 - dy1 * dx2
+  
+  # Check for parallel/collinear lines (handle with prior intersection check)
+  if (denominator == 0) {
+    return("Lines are parallel or collinear; no single intersection point found.")
+  }
+  
+  # Calculate parameter t
+  t <- (dx_start * dy2 - dy_start * dx2) / denominator
+  
+  # Calculate intersection point (Ix, Iy)
+  Ix <- xs1 + t * dx1
+  Iy <- ys1 + t * dy1
+  
+  # Define the four resulting sub-segments
+  sub_seg1_A_I <- c(xs1, ys1, Ix, Iy)
+  sub_seg1_I_B <- c(Ix, Iy, xe1, ye1)
+  sub_seg2_C_I <- c(xs2, ys2, Ix, Iy)
+  sub_seg2_I_D <- c(Ix, Iy, xe2, ye2)
+  
+  return(list(
+    Intersection_Point = c(x = Ix, y = Iy),
+    Segment_1_Part_1 = sub_seg1_A_I,
+    Segment_1_Part_2 = sub_seg1_I_B,
+    Segment_2_Part_1 = sub_seg2_C_I,
+    Segment_2_Part_2 = sub_seg2_I_D
+  ))
+}
+
+# Example Usage with intersecting segments:
+# S1: (0, 0) to (10, 10) | S2: (0, 10) to (10, 0)
+intersection_details <- find_intersection_and_segments(0, 0, 10, 10, 0, 10, 10, 0)
+print(intersection_details)
+```

@@ -1,0 +1,202 @@
+# return limits of one line array
+get_limits_one <- function(lines_array) {
+  return(c(
+    min(lines_array[, c(1,3)]),
+    max(lines_array[, c(1,3)]),
+    min(lines_array[, c(2,4)]),
+    max(lines_array[, c(2,4)])
+  ))
+}
+
+# returns limits of multiple lines arrays
+get_limits_multy <- function(list_of_lines_arrays) {
+  min_x <- Inf
+  max_x <- -Inf
+  min_y <- Inf
+  max_y <- -Inf
+  for(lines_array in list_of_lines_arrays) {
+    if( nrow(lines_array)>0) {
+      limits <- get_limits_one(lines_array)
+      min_x <- min(min_x, limits[1])
+      max_x <- max(max_x, limits[2])
+      min_y <- min(min_y, limits[3])
+      max_y <- max(max_y, limits[4])
+    }
+  }
+  return(c(min_x, max_x, min_y, max_y))
+}
+
+# plots all lines in the one lines array
+plot_lines_array <- function(lines_array) {
+  for(i in 1:nrow(lines_array)) {
+    # points( c(lines_array[i,1], lines_array[i,3]), c(lines_array[i,2], lines_array[i,4]))
+    segments(lines_array[i,1], lines_array[i,2], lines_array[i,3], lines_array[i,4])
+  }
+}
+# creates a plot and plots all lines in list of arrays
+plot_all <- function(list_of_lines_arrays = NA) {
+  if(is.na(list_of_lines_arrays)) {
+    list_of_lines_arrays <- list(deleted_lines, active_lines, added_lines)
+  }
+  limits <- get_limits_multy(list_of_lines_arrays)
+  plot(1, type="n", xlim=c(limits[1], limits[2]), ylim=c(limits[3], limits[4]), xlab="", ylab="", axes=FALSE, asp = 1)
+  for(lines_array in list_of_lines_arrays) {
+    if(nrow(lines_array) > 0) {
+      plot_lines_array(lines_array)
+    }
+  }
+  grid()
+}
+
+library(plotly)
+
+# plot_ly version of the plot_all function
+plot_all_plotly <- function() {
+  list_of_lines_arrays <- list(deleted_lines, active_lines, added_lines)
+  limits <- get_limits_multy(list_of_lines_arrays)
+  
+  p <- plot_ly(type = 'scatter', mode = 'lines') %>%
+    layout(
+      xaxis = list(range = c(limits[1], limits[2]), title = ""),
+      yaxis = list(range = c(limits[3], limits[4]), title = "", scaleanchor = "x", scaleratio = 1),
+      showlegend = FALSE
+    )
+  
+  for(lines_array in list_of_lines_arrays) {
+    if(nrow(lines_array) > 0) {
+      for(i in 1:nrow(lines_array)) {
+        p <- add_trace(p,
+                       x = c(lines_array[i,1], lines_array[i,3]),
+                       y = c(lines_array[i,2], lines_array[i,4]),
+                       mode = 'lines',
+                       line = list(color = 'blue')
+        )
+      }
+    }
+  }
+  
+  p
+}
+
+# splits one of the active lines, add new lines to added_lines list
+split_line <- function(i, phi = pi/6, rat = 0.8) {
+  # directing angle of the line
+  phi0 <- atan2( active_lines[i,4]-active_lines[i,2], active_lines[i,3]-active_lines[i,1])
+  len <- sqrt( (active_lines[i,4]-active_lines[i,2])^2 + (active_lines[i,3]-active_lines[i,1])^2 )
+  L1 = c( active_lines[i,3], active_lines[i, 4], 
+          active_lines[i,3]+len*cos(phi0 + phi/2), active_lines[i, 4]+len*sin(phi0 + phi/2)
+  )
+  L2 = c( active_lines[i,3], active_lines[i, 4], 
+          active_lines[i,3]+cos(phi0 - phi/2), active_lines[i, 4]+sin(phi0 - phi/2)
+  )
+  added_lines <<- rbind(added_lines, L1)
+  added_lines <<- rbind(added_lines, L2)
+  deleted_lines <<- rbind(deleted_lines, active_lines[i,])
+  active_lines <<- active_lines[-i, ]
+  
+  if(!is.matrix(active_lines)) {
+    active_lines <<- matrix(active_lines, ncol=4)
+  }
+}
+
+# Helper function to calculate the 2D cross product of vectors AB and AC
+cross_product_2d <- function(Ax, Ay, Bx, By, Cx, Cy) {
+  return((By - Ay) * (Cx - Bx) - (Bx - Ax) * (Cy - By))
+}
+
+# Main function to check if two segments (A,B) and (C,D) intersect
+segments_intersect <- function(xs1, ys1, xe1, ye1, xs2, ys2, xe2, ye2) {
+  # Define points
+  A <- list(x = xs1, y = ys1)
+  B <- list(x = xe1, y = ye1)
+  C <- list(x = xs2, y = ys2)
+  D <- list(x = xe2, y = ye2)
+  
+  # Calculate the four orientation values (products of differences)
+  d1 <- cross_product_2d(A$x, A$y, B$x, B$y, C$x, C$y)
+  d2 <- cross_product_2d(A$x, A$y, B$x, B$y, D$x, D$y)
+  d3 <- cross_product_2d(C$x, C$y, D$x, D$y, A$x, A$y)
+  d4 <- cross_product_2d(C$x, C$y, D$x, D$y, B$x, B$y)
+  
+  # General case: check if signs are different for both pairs
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && 
+      ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+    return(TRUE) # Proper intersection
+  }
+  
+  
+  # If none of the above, they do not intersect
+  return(FALSE)
+}
+
+# delete lines if they are intersecting
+delete_intersecting_lines <- function(debug_print = FALSE) {
+  n_lines <- nrow(active_lines)
+  to_delete <- c()
+  for(i in 1:(n_lines-1)) {
+    for(j in (i+1):n_lines) {
+      intersects = segments_intersect(
+        active_lines[i,1], active_lines[i,2], active_lines[i,3], active_lines[i,4],
+        active_lines[j,1], active_lines[j,2], active_lines[j,3], active_lines[j,4]
+      )
+      if(intersects) {
+        if(debug_print) {
+          cat("Deleting intersect of lines ",i, j, "\n")
+        }
+        to_delete <- c(to_delete, i, j)
+      }
+    }
+  }
+  if(length(to_delete) > 0) {
+    to_delete <- unique(to_delete)
+    # deleted_lines <<- rbind(deleted_lines, active_lines[to_delete, ])
+    active_lines <<- active_lines[-to_delete, ]
+  }
+}
+
+step_simulation <- function(phi = pi/6, rat=1) {
+  while(nrow(active_lines)>0) {
+    split_line(1, phi = phi, rat = rat)
+  }
+  active_lines <<- rbind(active_lines, added_lines)
+  added_lines <<- matrix(nrow = 0, ncol = 4)
+  delete_intersecting_lines()
+}
+
+plot_segments_optimized <- function(segments_data) {
+  # segments_data is expected to be a matrix/dataframe where each row is:
+  # [xs, ys, xe, ye]
+  
+  # Initialize empty vectors for all X and Y coordinates
+  all_x_coords <- c()
+  all_y_coords <- c()
+  
+  # Iterate through each segment and append coordinates, adding NA as a separator
+  for (i in 1:nrow(segments_data)) {
+    xs <- segments_data[i, 1]
+    ys <- segments_data[i, 2]
+    xe <- segments_data[i, 3]
+    ye <- segments_data[i, 4]
+    
+    # Append the start X, end X, and a separator NA
+    all_x_coords <- c(all_x_coords, xs, xe, NA)
+    # Append the start Y, end Y, and a separator NA
+    all_y_coords <- c(all_y_coords, ys, ye, NA)
+  }
+  
+  # Plot all segments using a single scatter trace with 'lines' mode
+  p <- plot_ly(
+    x = all_x_coords, 
+    y = all_y_coords, 
+    type = 'scatter', 
+    mode = 'lines', 
+    line = list(color = 'blue', width = 2),
+    hoverinfo = 'none' # Optional: turn off hover info for speed
+  ) %>%
+    layout(
+      title = "Efficient Segment Plot (Single Trace)",
+      showlegend = FALSE
+    )
+  
+  return(p)
+}
