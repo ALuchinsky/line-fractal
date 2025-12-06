@@ -184,10 +184,12 @@ delete_intersecting_lines <- function(debug_print = FALSE, deleted_window = NA) 
   }
 }
 
-step_simulation <- function(phi = pi/6, rat=1, debug = FALSE, deleted_window = NA) {
+step_simulation <- function(phi = pi/6, rat=1, debug = FALSE, deleted_window = NA, alpha_factor = 1) {
   while(nrow(active_lines)>0) {
     split_line(1, phi = phi, rat = rat)
   }
+  active_lines[,5] <- alpha_factor * active_lines[,5]
+  deleted_lines[,5] <<- alpha_factor * deleted_lines[,5]
   active_lines <<- rbind(active_lines, added_lines)
   added_lines <<- matrix(nrow = 0, ncol = 5)
   delete_intersecting_lines(debug = debug, deleted_window = deleted_window)
@@ -247,7 +249,7 @@ plot_all_ggplot <- function(segments_data = NA, xlims = c(-11, 20), ylims = c(-2
   colnames(df) <- c("xs", "ys", "xe", "ye", "alpha")
   
   p <- ggplot(df) +
-    geom_segment(aes(x=xs, y=ys, xend=xe, yend=ye)) +
+    geom_segment(aes(x=xs, y=ys, xend=xe, yend=ye, alpha = alpha)) +
     coord_fixed() +
     ggtitle(paste(" Itteration #", n_itterations))
   if(!any(is.na(xlims))) {
