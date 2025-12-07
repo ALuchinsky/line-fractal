@@ -240,6 +240,8 @@ step_simulation <- function(phi = pi/2, rat=1, debug = FALSE, deleted_window = N
   active_lines <<- rbind(active_lines, added_lines)
   added_lines <<- matrix(nrow = 0, ncol = 6)
   delete_intersecting_lines(debug_print = debug, deleted_window = deleted_window)
+  # active_lines <<- unique(active_lines)
+  deleted_lines <<- unique(deleted_lines)
 }
 
 plot_segments_optimized <- function(segments_data = NA) {
