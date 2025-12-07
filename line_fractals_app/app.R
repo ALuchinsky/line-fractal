@@ -54,7 +54,6 @@ server <- function(input, output) {
     
     observeEvent(input$step_btn, {
       # browser();
-      cat("step\n")
       update_trigger$val <- update_trigger$val + 1
       step_simulation(phi = pi*input$angle_slider/180, debug = FALSE, deleted_window = 100, color_factor = 0.5)
       cat("[active lines:", nrow(active_lines), " deleted lines:", nrow(deleted_lines), "]\n")

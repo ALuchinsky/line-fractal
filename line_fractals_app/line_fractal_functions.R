@@ -94,7 +94,6 @@ plot_all_plotly <- function() {
 
 # splits one of the active lines, add new lines to added_lines list
 split_line <- function(i, phi = pi/2, rat = 0.8) {
-  cat(" splitting line: phi=", phi, "\n")
   # directing angle of the line
   phi0 <- atan2( active_lines[i,4]-active_lines[i,2], active_lines[i,3]-active_lines[i,1])
   len <- sqrt( (active_lines[i,4]-active_lines[i,2])^2 + (active_lines[i,3]-active_lines[i,1])^2 )
@@ -186,7 +185,9 @@ delete_intersecting_lines <- function(debug_print = FALSE, deleted_window = NA) 
 }
 
 step_simulation <- function(phi = pi/2, rat=1, debug = FALSE, deleted_window = NA, alpha_factor = 1, color_factor = 1) {
-  cat("step_simulation: phi=", phi,"\n")
+  if(debug) {
+    cat("step_simulation: phi=", phi,"\n")
+  }
   n_itterations <<- n_itterations + 1
   while(nrow(active_lines)>0) {
     split_line(1, phi = phi, rat = rat)
@@ -252,8 +253,7 @@ plot_all_ggplot <- function(segments_data = NA,
   if( any(is.na(segments_data)) ) {
     segments_data <- rbind(deleted_lines, active_lines, added_lines)
   }
-  print(segments_data)
-  
+
   df <- data.frame(segments_data)
   # cat("[DEBUG] Number of segments to plot:", nrow(df), "\n")
   colnames(df) <- c("xs", "ys", "xe", "ye", "alpha", "color")
