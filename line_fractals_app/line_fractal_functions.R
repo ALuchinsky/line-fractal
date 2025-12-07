@@ -2,6 +2,7 @@ suppressPackageStartupMessages(library(ggplot2))
 suppressPackageStartupMessages(library(magrittr))
 
 
+
 reset_data <- function() {
   # columns of all lines tables: xs, ys, xe, ye, alpha
   deleted_lines <<- matrix(nrow = 0, ncol = 6)
@@ -147,11 +148,50 @@ segments_intersect <- function(L1, L2) {
   return(FALSE)
 }
 
+# Checks if active line intersects with any of deleted
+#   False positives are possibe!
+# aL - active line
+# minX_D, maxX_D, minY_D, maxY_D - vectors of deleted lines limits
+intersects_with_deleted <- function(aL, minX_D, maxX_D, minY_D, maxY_D) {
+  # filtering X intersections
+  mask1 = minX_D < aL["ex"] & aL["ex"] < maxX_D
+  mask2 = minX_D < aL["sx"] & aL["sx"] < maxX_D
+  mask3 = min(aL["sx"], aL["ex"]) < minX_D & maxX_D < max(aL["sx"], aL["ex"])
+  maskX <- mask1 | mask2 | mask3
+  
+  minY_D_ <- minY_D[maskX]
+  maxY_D_ <- maxY_D[maskX]
+  mask1_ = minY_D_ < aL["ey"] & aL["ey"] < maxY_D_
+  mask2_ = minY_D_ < aL["sy"] & aL["sy"] < maxY_D_
+  mask3_ = (min(aL["sy"], aL["ey"]) < minY_D_) & (maxY_D_ < max(aL["sy"], aL["ey"]))
+  maskY_ <- mask1_ | mask2_ | mask3_
+  any(maskY_)
+  
+}
+
+
 # delete lines if they are intersecting
 delete_intersecting_lines <- function(debug_print = FALSE, deleted_window = NA) {
+  colnames(active_lines) <- c("sx", "sy", "ex", "ey", "a", "c")
+  colnames(deleted_lines) <- c("sx", "sy", "ex", "ey", "a", "c")
+  
+  # precompute deleted lines limits
+  iD_max = nrow(deleted_lines)
+  if(is.na(deleted_window)) {
+    iD_min = 1
+  } else {
+    iD_min = max(1, iD_max - deleted_window)
+  }
+  minX_D = pmin(deleted_lines[,"sx"], deleted_lines[,"ex"])
+  maxX_D <- pmax(deleted_lines[,"sx"], deleted_lines[,"ex"])
+  minY_D = pmin(deleted_lines[,"sy"], deleted_lines[,"ey"])
+  maxY_D <- pmax(deleted_lines[,"sy"], deleted_lines[,"ey"])
+  
   n_lines <- nrow(active_lines)
   to_delete <- c()
   for(i in 1:(n_lines-1)) {
+    # check if intersects with any active lines
+    found = FALSE
     for(j in (i+1):n_lines) {
       intersects = segments_intersect(active_lines[i,], active_lines[j,])
       if(intersects) {
@@ -159,22 +199,20 @@ delete_intersecting_lines <- function(debug_print = FALSE, deleted_window = NA) 
           cat("Deleting intersect of lines ",i, j, "\n")
         }
         to_delete <- c(to_delete, i, j)
+        found = TRUE
+        break;
       }
     }
-    iD_max = nrow(deleted_lines)
-    if(is.na(deleted_window)) {
-      iD_min = 1
-    } else {
-      iD_min = max(1, iD_max - deleted_window)
-    }
-    for(iD in iD_min:iD_max) {
-      intersects = segments_intersect(active_lines[i,], deleted_lines[iD,])
-      if(intersects) {
-        if(debug_print) {
-          cat("Deleting intersect of active line ",i," with deleted line ", iD, "\n")
-        }
-        to_delete <- c(to_delete, i)
+    if(found) next; # continue to next active line
+    # quick checks if intersects with any of deleted lines
+    intersects = intersects_with_deleted(active_lines[i,], minX_D, maxX_D, minY_D, maxY_D)
+    if(intersects) {
+      if(debug_print) {
+        cat("Deleting intersect of active line ",i," with deleted lines\n")
       }
+      to_delete <- c(to_delete, i)
+      found <- TRUE
+      next; # continue to next active line
     }
   }
   if(length(to_delete) > 0) {
@@ -201,7 +239,7 @@ step_simulation <- function(phi = pi/2, rat=1, debug = FALSE, deleted_window = N
   # adjusting table
   active_lines <<- rbind(active_lines, added_lines)
   added_lines <<- matrix(nrow = 0, ncol = 6)
-  delete_intersecting_lines(debug = debug, deleted_window = deleted_window)
+  delete_intersecting_lines(debug_print = debug, deleted_window = deleted_window)
 }
 
 plot_segments_optimized <- function(segments_data = NA) {
