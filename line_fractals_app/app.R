@@ -22,7 +22,15 @@ ui <- fluidPage(
     # Sidebar with a slider input for number of bins 
     sidebarLayout(
         sidebarPanel(
-            actionButton(inputId="step_btn", label="Step")
+            actionButton(inputId="step_btn", label="Step"),
+            # reset button
+            actionButton(inputId="reset_btn", label="Reset"),
+            # aangle slider
+            sliderInput("angle_slider",
+                        "Angle (degrees):",
+                        min = 0, max = 180, step = 15,
+                        value = 30
+            )
         ),
 
         # Show a plot of the generated distribution
@@ -39,14 +47,28 @@ server <- function(input, output) {
   
     output$distPlot <- renderPlot({
         # generate bins based on input$bins from ui.R
-      plot_all_ggplot(min_color = "blue", max_color = "red");
+      trigger_val <- update_trigger$val
+      plot_all_ggplot(min_color = "blue", max_color = "red")
+      # plot_all_ggplot(min_color = "blue", max_color = "red");
     })
     
     observeEvent(input$step_btn, {
+      # browser();
       cat("step\n")
-      # input$update_trigger$val <- input$update_trigger$val + 1
-      step_simulation(debug = FALSE, deleted_window = 100, color_factor = 0.5)
+      update_trigger$val <- update_trigger$val + 1
+      step_simulation(phi = pi*input$angle_slider/180, debug = FALSE, deleted_window = 100, color_factor = 0.5)
       cat("[active lines:", nrow(active_lines), " deleted lines:", nrow(deleted_lines), "]\n")
+    })
+    
+    observeEvent(input$angle_slider, {
+      cat("angle changed to", input$angle_slider, "\n")
+      update_trigger$val <- update_trigger$val + 1
+    })
+    
+    observeEvent(input$reset_btn, {
+      cat("reset\n")
+      reset_data()
+      update_trigger$val <- update_trigger$val + 1
     })
 }
 

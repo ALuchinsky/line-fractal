@@ -27,7 +27,7 @@ reset_data()
 ```
 
 ```{r}
-step_simulation(debug = FALSE, deleted_window = 100, color_factor = 0.5)
+step_simulation(phi = pi/2, debug = FALSE, deleted_window = 100, color_factor = 0.5)
 plot_all_ggplot(min_color = "blue", max_color = "red")
 ```
 
