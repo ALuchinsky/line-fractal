@@ -1,4 +1,5 @@
 import Segment from './segment.js';
+
 export default class SegmentsCollection {
     constructor() {
         this.segments = [];
@@ -12,5 +13,9 @@ export default class SegmentsCollection {
         this.segments.forEach(segment => {
             segment.plot(ctx);
         });
+    }
+
+    clear() {
+        this.segments = [];
     }
 }

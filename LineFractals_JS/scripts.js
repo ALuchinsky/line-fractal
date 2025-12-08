@@ -30,12 +30,17 @@ function drawSample() {
 window.addEventListener('resize', resizeCanvas);
 window.addEventListener('load', resizeCanvas);
 
-document.getElementById('actionBtn').addEventListener('click', () => {
+document.getElementById('addBtn').addEventListener('click', () => {
     // Placeholder action: draw a random line
     ctx.strokeStyle = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
     ctx.lineWidth = 2 + Math.random()*4;
     seg_collection.addSegment(new Segment(Math.random() * canvas.clientWidth, Math.random() * canvas.clientHeight,
                                          Math.random() * canvas.clientWidth, Math.random() * canvas.clientHeight,
                                          ctx.strokeStyle, ctx.lineWidth));
+    drawSample();
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+    seg_collection.clear();
     drawSample();
 });
