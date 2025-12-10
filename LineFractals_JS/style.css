@@ -30,3 +30,44 @@ html, body { height: 100%; margin: 0; font-family: system-ui, -apple-system, "Se
     display: block;
     background: #fff;
 }
+
+.sidebar-column {
+    /* Basic styling for your aside column */
+    width: 200px; /* Example width */
+    background-color: #f0f0f0;
+    padding: 15px;
+}
+
+.control-grid {
+  display: grid;
+  /* Creates 3 columns of equal size (e.g., 50px each) */
+  grid-template-columns: repeat(3, 50px);
+  /* Creates 3 rows of equal size */
+  grid-template-rows: repeat(3, 50px);
+  gap: 5px; /* Space between buttons */
+  justify-content: center; /* Center the grid within the aside */
+  align-items: center;
+}
+
+/* --- Placement --- */
+
+/* Directional buttons form a T-shape */
+.up    { grid-area: 1 / 2 / 2 / 3; }    /* Row 1, Column 2 */
+.left  { grid-area: 2 / 1 / 3 / 2; }    /* Row 2, Column 1 */
+.right { grid-area: 2 / 3 / 3 / 4; }    /* Row 2, Column 3 */
+.down  { grid-area: 3 / 2 / 4 / 3; }    /* Row 3, Column 2 */
+
+/* Zoom buttons are centered in the middle row */
+.zoom-in  { grid-area: 2 / 2 / 3 / 3; justify-self: start; } /* Row 2, Col 2, align left edge */
+.zoom-out { grid-area: 2 / 2 / 3 / 3; justify-self: end; }   /* Row 2, Col 2, align right edge */
+
+/* Basic Button Styling (Optional) */
+.control-grid button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8em;
+}

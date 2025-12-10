@@ -1,10 +1,12 @@
+import Zoomer from "./zoomer.js";
 
 export default class SegmentsCollection {
-    constructor(color = '#000000', lineWidth = 2) {
+    constructor(ctx, color = '#000000', lineWidth = 2) {
         // Array of Segment lines [0=sx, 1=sy, 2=ex, 3=ey, 4=active, 5=numGen]
         this.segments = [];
         this.color = color;
         this.lineWidth = lineWidth;
+        this.zoomer = new Zoomer(ctx);
     }
 
     addSegment(segment) {
@@ -63,27 +65,20 @@ export default class SegmentsCollection {
 
 
 
-    plotSegment(index, ctx, width, height, scale = 0.02) {
+    plotSegment(index, width, height) {
         const seg = this.segments[index];
-        ctx.beginPath();
-        ctx.strokeStyle = this.color;
-        ctx.lineWidth = this.lineWidth;
-        if (seg[4] == 0) {
-            ctx.setLineDash([5, 5]);
-        } else {
-            ctx.setLineDash([]);
-        }
-        ctx.moveTo(scale * width * seg[0], scale * height * seg[1]);
-        ctx.lineTo(scale * width * seg[2], scale * height * seg[3]);
-        ctx.stroke();
-
+        this.zoomer.plotSegment(
+            seg[0], seg[1], seg[2], seg[3],
+            seg[4],
+            width, height
+        );
     }
 
-    plotAll(ctx, canvas, scale = 0.02) {
+    plotAll(canvas) {
         const width = canvas.width;
         const height = canvas.height;
         this.segments.forEach((seg, index) => {
-            this.plotSegment(index, ctx, width, height, scale);
+            this.plotSegment(index, width, height);
         });
     }
 
