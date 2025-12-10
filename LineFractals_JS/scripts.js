@@ -46,6 +46,7 @@ document.getElementById('addBtn').addEventListener('click', () => {
 
 document.getElementById('clearBtn').addEventListener('click', () => {
     seg_collection.clear();
+    seg_collection.addSegment([0, 0, 1, 0, 1, 0]); // reset with initial segment
     drawSample();
 });
 
@@ -59,8 +60,7 @@ document.getElementById('splitBtn').addEventListener('click', () => {
 
 document.getElementById('infoBtn').addEventListener('click', () => {
     console.log("Segments:", seg_collection.segments);
-    console.log(seg_collection.segments);
-    seg_collection.printAllSegments();
+    console.log("seg_collection:", seg_collection);
     });
 
 document.getElementById('detectIntersectionsBtn').addEventListener('click', () => {
