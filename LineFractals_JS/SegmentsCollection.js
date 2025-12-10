@@ -59,7 +59,7 @@ export default class SegmentsCollection {
         const activeIndices = this.activeSegmentsIndices();
         console.log("Active segments to split:", activeIndices);
         const newSegments = activeIndices.flatMap((index) => this.splitSegment(index));
-        this.segments.push(...newSegments);
+        this.segments = newSegments.concat(this.segments);
         console.log("Total segments after split:", this.segments.length);
     }
 
@@ -114,6 +114,10 @@ export default class SegmentsCollection {
         const toDelete = new Set();
         const n = this.segments.length;
         for (let i = 0; i < n; i++) {
+            // Skip inactive segments
+            if (this.segments[i][4] == 0) {
+                continue;
+            }
             for (let j = i + 1; j < n; j++) {
                 if (this.segmentsInterect(i, j)) {
                     toDelete.add(i);
