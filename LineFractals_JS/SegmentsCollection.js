@@ -2,44 +2,48 @@ import Zoomer from "./zoomer.js";
 
 export default class SegmentsCollection {
     constructor(ctx, color = '#000000', lineWidth = 2) {
-        // Array of Segment lines [0=sx, 1=sy, 2=ex, 3=ey, 4=active, 5=numGen]
-        this.segments = [];
+        // Array of Segment lines [0=sx, 1=sy, 2=ex, 3=ey]
+        this.coords = [];
+        this.actives = [];
+        this.numGens = [];
         this.color = color;
         this.lineWidth = lineWidth;
         this.zoomer = new Zoomer(ctx);
     }
 
     addSegment(segment) {
-        this.segments.push(segment);
+        this.coords.push([segment[0], segment[1], segment[2], segment[3]]);
+        this.actives.push(segment[4]);
+        this.numGens.push(segment[5]);
     }
 
     angleOfSegment(index) {
-        const seg = this.segments[index];
+        const seg = this.coords[index];
         return Math.atan2(seg[3] - seg[1], seg[2] - seg[0]);
     }
 
     printSegment(index) {
-        const seg = this.segments[index];
+        const seg = this.coords[index];
         const x1_ = seg[0].toPrecision(3), y1_ = seg[1].toPrecision(3),
               x2_ = seg[2].toPrecision(3), y2_ = seg[3].toPrecision(3),
               angle = (180*this.angleOfSegment(index)/Math.PI).toFixed(0);
         console.log(
-            `Segment ${index}: [${x1_}, ${y1_}]->[${x2_}, ${y2_}], active: ${seg[4]}, numGen: ${seg[5]} angle: ${angle}`
+            `Segment ${index}: [${x1_}, ${y1_}]->[${x2_}, ${y2_}], active: ${this.actives[index]}, numGen: ${this.numGens[index]} angle: ${angle}`
         );
     }
 
     printAllSegments() {
-        this.segments.forEach((seg, index) => {
+        this.coords.forEach((seg, index) => {
             this.printSegment(index);
         });
     }
 
     splitSegment(index, phi0 = Math.PI / 12) {
-        const seg = this.segments[index];
-        if (seg[4] == 0) {
+        if(!this.actives[index]) {
             return [];
         }
-        this.segments[index][4] = 0; // set original segment to inactive
+        const seg = this.coords[index];
+        this.actives[index] = false; // set original segment to inactive
         const x_ = seg[2], y_ = seg[3]; // end point of original segment
         const phi = this.angleOfSegment(index);
         const newSeg1 = [x_, y_, x_ + Math.cos(phi + phi0), y_ + Math.sin(phi + phi0), 1, seg[5] + 1];
@@ -48,10 +52,11 @@ export default class SegmentsCollection {
     }
 
     activeSegmentsIndices() {
-        return this.segments
-            .map((seg, index) => (seg[4] == 1 ? index : -1))
+        return this.actives
+            .map((active, index) => (active == 1 ? index : -1))
             .filter(index => index != -1);
     }
+
 
     splitAllSegments() {
         console.log("Splitting all active segments...");
@@ -59,17 +64,19 @@ export default class SegmentsCollection {
         const activeIndices = this.activeSegmentsIndices();
         console.log("Active segments to split:", activeIndices);
         const newSegments = activeIndices.flatMap((index) => this.splitSegment(index));
-        this.segments = newSegments.concat(this.segments);
-        console.log("Total segments after split:", this.segments.length);
+        this.coords = newSegments.concat(this.coords);
+        this.actives = newSegments.map(s => 1).concat(this.actives);
+        this.numGens = newSegments.map(seg => seg[5]).concat(this.numGens);
+        console.log("Total segments after split:", this.coords.length);
     }
 
 
 
     plotSegment(index, width, height) {
-        const seg = this.segments[index];
+        const seg = this.coords[index];
         this.zoomer.plotSegment(
             seg[0], seg[1], seg[2], seg[3],
-            seg[4],
+            this.actives[index],
             width, height
         );
     }
@@ -77,13 +84,15 @@ export default class SegmentsCollection {
     plotAll(canvas) {
         const width = canvas.width;
         const height = canvas.height;
-        this.segments.forEach((seg, index) => {
+        this.coords.forEach((seg, index) => {
             this.plotSegment(index, width, height);
         });
     }
 
     clear() {
-        this.segments = [];
+        this.coords = [[0, 0, 1, 0]];
+        this.actives = [true];
+        this.numGens = [0];
     }
 
     cross_product_2d(Ax, Ay, Bx, By, Cx, Cy) {
@@ -91,8 +100,8 @@ export default class SegmentsCollection {
     }
 
     segmentsInterect(i, j) {
-        const segI = this.segments[i];
-        const segJ = this.segments[j];
+        const segI = this.coords[i];
+        const segJ = this.coords[j];
         const Ax = segI[0], Ay = segI[1], Bx = segI[2], By = segI[3];
         const Cx = segJ[0], Cy = segJ[1], Dx = segJ[2], Dy = segJ[3];
 
@@ -112,10 +121,10 @@ export default class SegmentsCollection {
     deleteIntersectingSegments() {
         console.log("Deleting intersecting segments...");
         const toDelete = new Set();
-        const n = this.segments.length;
+        const n = this.coords.length;
         for (let i = 0; i < n; i++) {
             // Skip inactive segments
-            if (this.segments[i][4] == 0) {
+            if (!this.actives[i]) {
                 continue;
             }
             for (let j = i + 1; j < n; j++) {
@@ -128,7 +137,7 @@ export default class SegmentsCollection {
         console.log("Segments to delete due to intersections:", Array.from(toDelete));
         // Making the segments inactive instead of deleting to preserve indices
         toDelete.forEach(index => {
-            this.segments[index][4] = 0; // set to inactive
+            this.actives[index] = false; // set to inactive
         });
     }
 }

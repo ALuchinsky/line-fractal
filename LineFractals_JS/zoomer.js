@@ -20,6 +20,7 @@ export default class Zoomer {
         const cx2 = Math.min( Math.max( (x2 - this.min_Ux) / (this.max_Ux - this.min_Ux) * width, 0), width);
         const cy2 = height - Math.min( Math.max( (y2 - this.min_Uy) / (this.max_Uy - this.min_Uy) * height, 0), height);
 
+
         this.ctx.beginPath();
         this.ctx.moveTo(cx1, cy1);
         this.ctx.lineTo(cx2, cy2);

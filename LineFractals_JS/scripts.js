@@ -23,7 +23,7 @@ function drawSample() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     seg_collection.plotAll(canvas);
     document.getElementById('active_lbl').innerText = seg_collection.activeSegmentsIndices().length;
-    document.getElementById('inactive_lbl').innerText = seg_collection.segments.filter(seg => seg[4] == 0).length;
+    document.getElementById('inactive_lbl').innerText = seg_collection.actives.filter(active => !active).length;
 }
 
 window.addEventListener('resize', resizeCanvas);
@@ -51,7 +51,7 @@ document.getElementById('clearBtn').addEventListener('click', () => {
 });
 
 document.getElementById('splitBtn').addEventListener('click', () => {
-    if (seg_collection.segments.length > 0) {
+    if (seg_collection.coords.length > 0) {
         seg_collection.splitAllSegments();
         seg_collection.deleteIntersectingSegments();
         drawSample();
@@ -59,7 +59,7 @@ document.getElementById('splitBtn').addEventListener('click', () => {
 });
 
 document.getElementById('infoBtn').addEventListener('click', () => {
-    console.log("Segments:", seg_collection.segments);
+    console.log("Segments:", seg_collection.coords);
     console.log("seg_collection:", seg_collection);
     });
 
