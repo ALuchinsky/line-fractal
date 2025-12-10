@@ -1,5 +1,6 @@
-import  Segment  from './segment.js';
 import SegmentsCollection  from './SegmentsCollection.js';
+
+const scale = 0.02; // scale factor for drawing segments
 
 const canvas = document.getElementById('drawCanvas');
 const ctx = canvas.getContext('2d');
@@ -8,23 +9,22 @@ const ctx = canvas.getContext('2d');
 function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    canvas.style.width = rect.width + 'px';
-    canvas.style.height = rect.height + 'px';
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // map drawing to CSS pixels
     drawSample();
 }
 
 const seg_collection = new SegmentsCollection();
-seg_collection.addSegment(new Segment(50, 50, canvas.clientWidth - 10, canvas.clientHeight - 10, '#0000ff', 3));
-seg_collection.addSegment(new Segment(50, canvas.clientHeight - 10, canvas.clientWidth - 10, 50, '#ff0000', 3));
+seg_collection.addSegment([5, 30, 6, 30, 1, 0]); // x1, y1, x2, y2, active, numGen
 
 
 function drawSample() {
     // Clear
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    seg_collection.plotAll(ctx);
+    seg_collection.plotAll(ctx, canvas, scale);
+    document.getElementById('active_lbl').innerText = seg_collection.activeSegmentsIndices().length;
+    document.getElementById('inactive_lbl').innerText = seg_collection.segments.filter(seg => seg[4] == 0).length;
 }
 
 window.addEventListener('resize', resizeCanvas);
@@ -34,9 +34,10 @@ document.getElementById('addBtn').addEventListener('click', () => {
     // Placeholder action: draw a random line
     ctx.strokeStyle = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
     ctx.lineWidth = 2 + Math.random()*4;
-    seg_collection.addSegment(new Segment(Math.random() * canvas.clientWidth, Math.random() * canvas.clientHeight,
-                                         Math.random() * canvas.clientWidth, Math.random() * canvas.clientHeight,
-                                         ctx.strokeStyle, ctx.lineWidth));
+    seg_collection.addSegment([10*Math.random(), 10*Math.random() ,
+                              10*Math.random(), 10*Math.random(),
+                              1, 0]);
+
     drawSample();
 });
 
@@ -44,3 +45,24 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     seg_collection.clear();
     drawSample();
 });
+
+document.getElementById('splitBtn').addEventListener('click', () => {
+    if (seg_collection.segments.length > 0) {
+        seg_collection.splitAllSegments();
+        seg_collection.deleteIntersectingSegments();
+        drawSample();
+    }
+});
+
+document.getElementById('infoBtn').addEventListener('click', () => {
+    console.log("Segments:", seg_collection.segments);
+    console.log(seg_collection.segments);
+    seg_collection.printAllSegments();
+    });
+
+document.getElementById('detectIntersectionsBtn').addEventListener('click', () => {
+    console.log("Detecting intersections among segments...");
+    seg_collection.deleteIntersectingSegments();
+    drawSample();
+});
+
