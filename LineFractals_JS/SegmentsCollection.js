@@ -86,56 +86,45 @@ export default class SegmentsCollection {
         this.segments = [];
     }
 
-    get_orientation(px1, py1, qx1, qy1, px2, py2) {
-        let val = (qy1 - py1) * (px2 - qx1) - (qx1 - px1) * (py2 - qy1);
-        if (val == 0) return 0; // Collinear
-        return (val > 0) ? 1 : 2; // Clockwise or Counterclockwise
+    cross_product_2d(Ax, Ay, Bx, By, Cx, Cy) {
+        return((By - Ay) * (Cx - Bx) - (Bx - Ax) * (Cy - By));
     }
-    
-    segmentsInterect(index1, index2) {
-        const x1a = this.segments[index1][0];
-        const y1a = this.segments[index1][1];
-        const x1b = this.segments[index1][2];
-        const y1b = this.segments[index1][3];
 
-        const x2a = this.segments[index2][0];
-        const y2a = this.segments[index2][1];
-        const x2b = this.segments[index2][2];
-        const y2b = this.segments[index2][3];
+    segmentsInterect(i, j) {
+        const segI = this.segments[i];
+        const segJ = this.segments[j];
+        const Ax = segI[0], Ay = segI[1], Bx = segI[2], By = segI[3];
+        const Cx = segJ[0], Cy = segJ[1], Dx = segJ[2], Dy = segJ[3];
 
-        let o1 = this.get_orientation(x1a, y1a, x1b, y1b, x2a, y2a);
-        let o2 = this.get_orientation(x1a, y1a, x1b, y1b, x2b, y2b);
-        let o3 = this.get_orientation(x2a, y2a, x2b, y2b, x1a, y1a);
-        let o4 = this.get_orientation(x2a, y2a, x2b, y2b, x1b, y1b);
+        const d1 = this.cross_product_2d(Ax, Ay, Bx, By, Cx, Cy);
+        const d2 = this.cross_product_2d(Ax, Ay, Bx, By, Dx, Dy);
+        const d3 = this.cross_product_2d(Cx, Cy, Dx, Dy, Ax, Ay);
+        const d4 = this.cross_product_2d(Cx, Cy, Dx, Dy, Bx, By);
 
-        // General case for strict intersection:
-        // Both segments must 'straddle' the line of the other segment (orientations differ)
-        // AND none of the points can be collinear (orientation != 0)
-        if (o1 != 0 && o2 != 0 && o3 != 0 && o4 != 0 && o1 != o2 && o3 != o4) {
-            return true;
+        if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) &&
+            ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+            return true; // segments intersect
         }
-
-        // Excludes all boundary cases (endpoints touching or collinear overlap)
-        return false;
+        return false; // segments do not intersect
     }
+        
 
     deleteIntersectingSegments() {
-        const n = this.segments.length;
+        console.log("Deleting intersecting segments...");
         const toDelete = new Set();
+        const n = this.segments.length;
         for (let i = 0; i < n; i++) {
-            if(this.segments[i][4] == 0) continue; // skip inactive segments                
             for (let j = i + 1; j < n; j++) {
                 if (this.segmentsInterect(i, j)) {
-                    // console.log(`Segments ${i} and ${j} intersect and will be deleted.`);
                     toDelete.add(i);
                     toDelete.add(j);
-                    continue;
                 }
             }
         }
-        // this.segments = this.segments.filter((seg, index) => !toDelete.has(index));
+        console.log("Segments to delete due to intersections:", Array.from(toDelete));
+        // Making the segments inactive instead of deleting to preserve indices
         toDelete.forEach(index => {
-            this.segments[index][4] = 0; // mark as inactive
+            this.segments[index][4] = 0; // set to inactive
         });
     }
 }
