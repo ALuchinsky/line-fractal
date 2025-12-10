@@ -98,3 +98,11 @@ document.getElementById('zoom_out_btn').addEventListener('click', () => {
     seg_collection.zoomer.zoom(0.8);
     drawSample();
 });
+
+document.getElementById('reset_view_btn').addEventListener('click', () => {
+    seg_collection.zoomer.min_Ux = -20;
+    seg_collection.zoomer.max_Ux = 20;
+    seg_collection.zoomer.min_Uy = -20;
+    seg_collection.zoomer.max_Uy = 20;
+    drawSample();
+});
