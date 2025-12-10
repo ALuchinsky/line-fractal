@@ -12,22 +12,31 @@
     <script type="module" src="scripts.js"></script>
 
     <div class="layout">
-        <aside class="sidebar">
+        <aside class="sidebar-column">
             <button id="addBtn">Add Segment</button>
+            <br>
             <button id="splitBtn">Split</button>
+            <br>
             <button id="detectIntersectionsBtn">Detect Intersections</button>
+            <br>
             <button id="infoBtn">Info</button>
             <button id="clearBtn">Clear</button>
             <br>
             <div>
                 <label style="font-weight: bold;">Move Zoomer</label>
-                <div>
-                <button id="zoom_left_btn">&larr;</button>
-                <button id="zoom_right_btn">&rarr;</button>
-                <button id="zoom_up_btn">&uarr;</button>
-                <button id="zoom_down_btn">&darr;</button>
-                <button id="zoom_in_btn">+</button>
-                <button id="zoom_out_btn">-</button>
+                <br>
+                <div class="control-grid">
+                <button class="left" id="zoom_left_btn">&larr;</button>
+                <button class="right" id="zoom_right_btn">&rarr;</button>
+                <button class="up" id="zoom_up_btn">&uarr;</button>
+                <button class="down" id="zoom_down_btn">&darr;</button>
+                </div>
+                <div class="button-row-container">
+                <button class="zoom_in" id="zoom_in_btn">+</button>
+                <button class="zoom_out" id="zoom_out_btn">-</button>
+                </div>
+                <div class="button-row-container">
+                <button id="reset_view_btn">Reset</button>
                 </div>
             </div>
             <br>
