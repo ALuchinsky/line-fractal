@@ -66,7 +66,6 @@ export default class SegmentsCollection {
 
 
     plotSegment(index, width, height) {
-        console.log(`Plotting segment index: ${index} with canvas size: width=${width}, height=${height}`);
         const seg = this.segments[index];
         this.zoomer.plotSegment(
             seg[0], seg[1], seg[2], seg[3],
