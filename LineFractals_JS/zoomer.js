@@ -32,4 +32,23 @@ export default class Zoomer {
         this.ctx.lineWidth = 2;
         this.ctx.stroke();
     }
+
+    moveViewport(dx, dy) {
+        this.min_Ux += dx;
+        this.max_Ux += dx;
+        this.min_Uy += dy;
+        this.max_Uy += dy;
+    }
+
+    zoom(factor) {
+        const centerX = (this.min_Ux + this.max_Ux) / 2;
+        const centerY = (this.min_Uy + this.max_Uy) / 2;
+        const newWidth = (this.max_Ux - this.min_Ux) / factor;
+        const newHeight = (this.max_Uy - this.min_Uy) / factor;
+
+        this.min_Ux = centerX - newWidth / 2;
+        this.max_Ux = centerX + newWidth / 2;
+        this.min_Uy = centerY - newHeight / 2;
+        this.max_Uy = centerY + newHeight / 2;
+    }
 }

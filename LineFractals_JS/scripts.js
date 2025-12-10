@@ -1,6 +1,5 @@
 import SegmentsCollection  from './SegmentsCollection.js';
-
-const scale = 0.02; // scale factor for drawing segments
+import Zoomer from './zoomer.js';
 
 const canvas = document.getElementById('drawCanvas');
 const ctx = canvas.getContext('2d');
@@ -70,3 +69,32 @@ document.getElementById('detectIntersectionsBtn').addEventListener('click', () =
     drawSample();
 });
 
+document.getElementById('zoom_left_btn').addEventListener('click', () => {
+    seg_collection.zoomer.moveViewport(-5, 0);
+    drawSample();
+});
+
+document.getElementById('zoom_right_btn').addEventListener('click', () => {
+    seg_collection.zoomer.moveViewport(5, 0);
+    drawSample();
+});
+
+document.getElementById('zoom_up_btn').addEventListener('click', () => {
+    seg_collection.zoomer.moveViewport(0, 5);
+    drawSample();
+});
+
+document.getElementById('zoom_down_btn').addEventListener('click', () => {
+    seg_collection.zoomer.moveViewport(0, -5);
+    drawSample();
+});
+
+document.getElementById('zoom_in_btn').addEventListener('click', () => {
+    seg_collection.zoomer.zoom(1.2);
+    drawSample();
+});
+
+document.getElementById('zoom_out_btn').addEventListener('click', () => {
+    seg_collection.zoomer.zoom(0.8);
+    drawSample();
+});
