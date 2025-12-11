@@ -1,5 +1,8 @@
 import Zoomer from "./zoomer.js";
 
+import nj from "https://esm.sh/numjs";
+
+
 export default class SegmentsCollection {
     constructor(ctx, color = '#000000', lineWidth = 2) {
         // Array of Segment lines [0=sx, 1=sy, 2=ex, 3=ey]
@@ -9,6 +12,7 @@ export default class SegmentsCollection {
         this.color = color;
         this.lineWidth = lineWidth;
         this.zoomer = new Zoomer(ctx);
+        this.nSplits = 0;
     }
 
     addSegment(segment) {
@@ -67,6 +71,7 @@ export default class SegmentsCollection {
         this.coords = newSegments.concat(this.coords);
         this.actives = newSegments.map(s => 1).concat(this.actives);
         this.numGens = newSegments.map(seg => seg[5]).concat(this.numGens);
+        this.nSplits += 1;
         console.log("Total segments after split:", this.coords.length);
     }
 
@@ -93,6 +98,7 @@ export default class SegmentsCollection {
         this.coords = [[0, 0, 1, 0]];
         this.actives = [true];
         this.numGens = [0];
+        this.nSplits = 0;
     }
 
     cross_product_2d(Ax, Ay, Bx, By, Cx, Cy) {

@@ -4,7 +4,6 @@ import Zoomer from './zoomer.js';
 const canvas = document.getElementById('drawCanvas');
 const ctx = canvas.getContext('2d');
 
-
 function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -47,6 +46,7 @@ document.getElementById('addBtn').addEventListener('click', () => {
 document.getElementById('clearBtn').addEventListener('click', () => {
     seg_collection.clear();
     seg_collection.addSegment([0, 0, 1, 0, 1, 0]); // reset with initial segment
+    document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
     drawSample();
 });
 
@@ -54,6 +54,7 @@ document.getElementById('splitBtn').addEventListener('click', () => {
     if (seg_collection.coords.length > 0) {
         seg_collection.splitAllSegments();
         seg_collection.deleteIntersectingSegments();
+        document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
         drawSample();
     }
 });
