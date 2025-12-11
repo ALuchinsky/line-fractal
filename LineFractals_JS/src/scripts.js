@@ -60,7 +60,6 @@ document.getElementById('splitBtn').addEventListener('click', () => {
 });
 
 document.getElementById('infoBtn').addEventListener('click', () => {
-    console.log("Segments:", seg_collection.coords);
     console.log("seg_collection:", seg_collection);
     });
 

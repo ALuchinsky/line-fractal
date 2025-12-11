@@ -13,6 +13,7 @@ export default class SegmentsCollection {
         this.lineWidth = lineWidth;
         this.zoomer = new Zoomer(ctx);
         this.nSplits = 0;
+        this.timeHistory = [];
     }
 
     addSegment(segment) {
@@ -63,6 +64,7 @@ export default class SegmentsCollection {
 
 
     splitAllSegments() {
+        const start_time = performance.now();
         console.log("Splitting all active segments...");
         // list of active segments indices
         const activeIndices = this.activeSegmentsIndices();
@@ -73,6 +75,7 @@ export default class SegmentsCollection {
         this.numGens = newSegments.map(seg => seg[5]).concat(this.numGens);
         this.nSplits += 1;
         console.log("Total segments after split:", this.coords.length);
+        this.timeHistory.push([this.nSplits, performance.now() - start_time]);
     }
 
 
