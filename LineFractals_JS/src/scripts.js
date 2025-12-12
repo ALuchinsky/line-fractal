@@ -32,27 +32,35 @@ function random_min_max(min, max) {
     return Math.random() * (max - min) + min;
 }
 
-document.getElementById('addBtn').addEventListener('click', () => {
-    // Placeholder action: draw a random line
-    ctx.strokeStyle = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
-    ctx.lineWidth = 2 + Math.random()*4;
-    seg_collection.addSegment([random_min_max(-10, 10), random_min_max(-10, 10),
-                              random_min_max(-10, 10), random_min_max(-10, 10),
-                              1, 0]);
+// document.getElementById('addBtn').addEventListener('click', () => {
+//     // Placeholder action: draw a random line
+//     ctx.strokeStyle = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');
+//     ctx.lineWidth = 2 + Math.random()*4;
+//     seg_collection.addSegment([random_min_max(-10, 10), random_min_max(-10, 10),
+//                               random_min_max(-10, 10), random_min_max(-10, 10),
+//                               1, 0]);
 
-    drawSample();
-});
+//     drawSample();
+// });
+
+var splitting_stopped = false
+
 
 document.getElementById('clearBtn').addEventListener('click', () => {
     seg_collection.clear();
     seg_collection.addSegment([0, 0, 1, 0, 1, 0]); // reset with initial segment
     document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
     // Reset split button
-    document.getElementById('splitBtn').disabled = false;
+    splitting_stopped = false
     drawSample();
 });
 
+
 function splitAction() {
+    if(splitting_stopped) {
+        console.log("Splitting took too long, stopped")
+        return;
+    }
     const start_time = performance.now();
     if (seg_collection.coords.length > 0) {
         seg_collection.splitAllSegments();
@@ -63,22 +71,21 @@ function splitAction() {
     const duration = performance.now() - start_time;
     // diable split button if duration > 5 second
     if (duration > 5*1000) {
-        document.getElementById('splitBtn').disabled = true;
+        splitting_stopped = true;
         console.log("Splitting took too long (" + duration.toFixed(2) + " ms). Disabling further splits.");
     }
 }
 
-document.getElementById('splitBtn').addEventListener('click', splitAction);
 
 document.getElementById('infoBtn').addEventListener('click', () => {
     console.log("seg_collection:", seg_collection);
     });
 
-document.getElementById('detectIntersectionsBtn').addEventListener('click', () => {
-    // console.log("Detecting intersections among segments...");
-    seg_collection.deleteIntersectingSegments();
-    drawSample();
-});
+// document.getElementById('detectIntersectionsBtn').addEventListener('click', () => {
+//     // console.log("Detecting intersections among segments...");
+//     seg_collection.deleteIntersectingSegments();
+//     drawSample();
+// });
 
 document.getElementById('zoom_left_btn').addEventListener('click', () => {
     seg_collection.zoomer.moveViewport(-5, 0);
