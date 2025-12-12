@@ -52,6 +52,7 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
     // Reset split button
     splitting_stopped = false
+    document.getElementById("warning_lbl").textContent = ""
     drawSample();
 });
 
@@ -70,8 +71,9 @@ function splitAction() {
     }
     const duration = performance.now() - start_time;
     // diable split button if duration > 5 second
-    if (duration > 5*1000) {
+    if (duration > 1000) {
         splitting_stopped = true;
+        document.getElementById("warning_lbl").textContent = "stopped"
         console.log("Splitting took too long (" + duration.toFixed(2) + " ms). Disabling further splits.");
     }
 }
