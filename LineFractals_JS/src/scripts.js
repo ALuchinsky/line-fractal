@@ -106,3 +106,10 @@ document.getElementById('reset_view_btn').addEventListener('click', () => {
     seg_collection.zoomer.max_Uy = 20;
     drawSample();
 });
+
+document.getElementById('angleInput').addEventListener('change', (event) => {
+    const angleDivisor = parseFloat(event.target.value);
+    if (!isNaN(angleDivisor) && angleDivisor >= 2) {
+        seg_collection.setSplittingAngle(Math.PI / angleDivisor);
+    }
+});

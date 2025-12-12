@@ -14,6 +14,12 @@ export default class SegmentsCollection {
         this.zoomer = new Zoomer(ctx);
         this.nSplits = 0;
         this.timeHistory = [];
+        this.splittingAngle = Math.PI / 12; // default splitting angle
+    }
+
+    setSplittingAngle(angle) {
+        this.splittingAngle = angle;
+        console.log(`Splitting angle set to ${ (180*angle/Math.PI).toFixed(2) } degrees.`);
     }
 
     addSegment(segment) {
@@ -43,7 +49,8 @@ export default class SegmentsCollection {
         });
     }
 
-    splitSegment(index, phi0 = Math.PI / 12) {
+    splitSegment(index) {
+        const phi0 = this.splittingAngle;
         if(!this.actives[index]) {
             return [];
         }
