@@ -47,15 +47,24 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     seg_collection.clear();
     seg_collection.addSegment([0, 0, 1, 0, 1, 0]); // reset with initial segment
     document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
+    // Reset split button
+    document.getElementById('splitBtn').disabled = false;
     drawSample();
 });
 
 document.getElementById('splitBtn').addEventListener('click', () => {
+    const start_time = performance.now();
     if (seg_collection.coords.length > 0) {
         seg_collection.splitAllSegments();
         seg_collection.deleteIntersectingSegments();
         document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
         drawSample();
+    }
+    const duration = performance.now() - start_time;
+    // diable split button if duration > 5 second
+    if (duration > 5*1000) {
+        document.getElementById('splitBtn').disabled = true;
+        console.log("Splitting took too long (" + duration.toFixed(2) + " ms). Disabling further splits.");
     }
 });
 
