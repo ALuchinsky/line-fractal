@@ -4,7 +4,6 @@ import Zoomer from './zoomer.js';
 const canvas = document.getElementById('drawCanvas');
 const ctx = canvas.getContext('2d');
 
-
 function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -23,7 +22,7 @@ function drawSample() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     seg_collection.plotAll(canvas);
     document.getElementById('active_lbl').innerText = seg_collection.activeSegmentsIndices().length;
-    document.getElementById('inactive_lbl').innerText = seg_collection.segments.filter(seg => seg[4] == 0).length;
+    document.getElementById('inactive_lbl').innerText = seg_collection.actives.filter(active => !active).length;
 }
 
 window.addEventListener('resize', resizeCanvas);
@@ -46,21 +45,22 @@ document.getElementById('addBtn').addEventListener('click', () => {
 
 document.getElementById('clearBtn').addEventListener('click', () => {
     seg_collection.clear();
+    seg_collection.addSegment([0, 0, 1, 0, 1, 0]); // reset with initial segment
+    document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
     drawSample();
 });
 
 document.getElementById('splitBtn').addEventListener('click', () => {
-    if (seg_collection.segments.length > 0) {
+    if (seg_collection.coords.length > 0) {
         seg_collection.splitAllSegments();
         seg_collection.deleteIntersectingSegments();
+        document.getElementById('n_splits_lbl').innerText = seg_collection.nSplits;
         drawSample();
     }
 });
 
 document.getElementById('infoBtn').addEventListener('click', () => {
-    console.log("Segments:", seg_collection.segments);
-    console.log(seg_collection.segments);
-    seg_collection.printAllSegments();
+    console.log("seg_collection:", seg_collection);
     });
 
 document.getElementById('detectIntersectionsBtn').addEventListener('click', () => {
