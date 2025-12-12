@@ -148,6 +148,18 @@ document.getElementById("drawCanvas").addEventListener("mousemove", (event) => {
             start_offsetX = event.offsetX
             start_offsetY = event.offsetY
         }
+    }
+})
 
+document.getElementById("drawCanvas").addEventListener("wheel", (event) => {
+    const threshold = 3
+    const delta = event.deltaY
+    if(delta < -threshold) {
+        seg_collection.zoomer.zoom(0.9)
+        drawSample()
+    }
+    if(delta > threshold) {
+        seg_collection.zoomer.zoom(1.1)
+        drawSample()
     }
 })
