@@ -52,7 +52,7 @@ document.getElementById('clearBtn').addEventListener('click', () => {
     drawSample();
 });
 
-document.getElementById('splitBtn').addEventListener('click', () => {
+function splitAction() {
     const start_time = performance.now();
     if (seg_collection.coords.length > 0) {
         seg_collection.splitAllSegments();
@@ -66,7 +66,9 @@ document.getElementById('splitBtn').addEventListener('click', () => {
         document.getElementById('splitBtn').disabled = true;
         console.log("Splitting took too long (" + duration.toFixed(2) + " ms). Disabling further splits.");
     }
-});
+}
+
+document.getElementById('splitBtn').addEventListener('click', splitAction);
 
 document.getElementById('infoBtn').addEventListener('click', () => {
     console.log("seg_collection:", seg_collection);
@@ -151,15 +153,17 @@ document.getElementById("drawCanvas").addEventListener("mousemove", (event) => {
     }
 })
 
+document.getElementById("drawCanvas").addEventListener("click", splitAction)
+
 document.getElementById("drawCanvas").addEventListener("wheel", (event) => {
     const threshold = 3
     const delta = event.deltaY
     if(delta < -threshold) {
-        seg_collection.zoomer.zoom(0.9)
+        seg_collection.zoomer.zoom(1.1)
         drawSample()
     }
     if(delta > threshold) {
-        seg_collection.zoomer.zoom(1.1)
+        seg_collection.zoomer.zoom(0.9)
         drawSample()
     }
 })
