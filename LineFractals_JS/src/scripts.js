@@ -73,7 +73,7 @@ document.getElementById('infoBtn').addEventListener('click', () => {
     });
 
 document.getElementById('detectIntersectionsBtn').addEventListener('click', () => {
-    console.log("Detecting intersections among segments...");
+    // console.log("Detecting intersections among segments...");
     seg_collection.deleteIntersectingSegments();
     drawSample();
 });

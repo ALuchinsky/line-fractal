@@ -19,7 +19,7 @@ export default class SegmentsCollection {
 
     setSplittingAngle(angle) {
         this.splittingAngle = angle;
-        console.log(`Splitting angle set to ${ (180*angle/Math.PI).toFixed(2) } degrees.`);
+        // console.log(`Splitting angle set to ${ (180*angle/Math.PI).toFixed(2) } degrees.`);
     }
 
     addSegment(segment) {
@@ -58,8 +58,10 @@ export default class SegmentsCollection {
         this.actives[index] = false; // set original segment to inactive
         const x_ = seg[2], y_ = seg[3]; // end point of original segment
         const phi = this.angleOfSegment(index);
-        const newSeg1 = [x_, y_, x_ + Math.cos(phi + phi0), y_ + Math.sin(phi + phi0), 1, seg[5] + 1];
-        const newSeg2 = [x_, y_, x_ + Math.cos(phi - phi0), y_ + Math.sin(phi - phi0), 1, seg[5] + 1];
+        const newSeg1 = [x_, y_, x_ + Math.cos(phi + phi0), y_ + Math.sin(phi + phi0), 
+            1, this.numGens[index] + 1];
+        const newSeg2 = [x_, y_, x_ + Math.cos(phi - phi0), y_ + Math.sin(phi - phi0), 
+            1, this.numGens[index] + 1];
         return [newSeg1, newSeg2];
     }
 
@@ -72,26 +74,25 @@ export default class SegmentsCollection {
 
     splitAllSegments() {
         const start_time = performance.now();
-        console.log("Splitting all active segments...");
+
+        // console.log("Splitting all active segments...");
         // list of active segments indices
         const activeIndices = this.activeSegmentsIndices();
-        console.log("Active segments to split:", activeIndices);
         const newSegments = activeIndices.flatMap((index) => this.splitSegment(index));
         this.coords = newSegments.concat(this.coords);
         this.actives = newSegments.map(s => 1).concat(this.actives);
         this.numGens = newSegments.map(seg => seg[5]).concat(this.numGens);
         this.nSplits += 1;
-        console.log("Total segments after split:", this.coords.length);
         this.timeHistory.push([this.nSplits, performance.now() - start_time]);
     }
 
 
 
-    plotSegment(index, width, height) {
+    plotSegment(index, gen_fct, width, height) {
         const seg = this.coords[index];
         this.zoomer.plotSegment(
             seg[0], seg[1], seg[2], seg[3],
-            this.actives[index],
+            gen_fct,
             width, height
         );
     }
@@ -99,8 +100,9 @@ export default class SegmentsCollection {
     plotAll(canvas) {
         const width = canvas.width;
         const height = canvas.height;
+        const max_gen = Math.max(...this.numGens)
         this.coords.forEach((seg, index) => {
-            this.plotSegment(index, width, height);
+            this.plotSegment(index, this.numGens[index]/max_gen, width, height);
         });
     }
 
@@ -135,7 +137,6 @@ export default class SegmentsCollection {
         
 
     deleteIntersectingSegments() {
-        console.log("Deleting intersecting segments...");
         const toDelete = new Set();
         const n = this.coords.length;
         for (let i = 0; i < n; i++) {
@@ -150,7 +151,6 @@ export default class SegmentsCollection {
                 }
             }
         }
-        console.log("Segments to delete due to intersections:", Array.from(toDelete));
         // Making the segments inactive instead of deleting to preserve indices
         toDelete.forEach(index => {
             this.actives[index] = false; // set to inactive

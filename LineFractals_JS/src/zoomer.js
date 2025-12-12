@@ -1,3 +1,6 @@
+import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
+const colorInterpolator = d3.interpolateRgb("gray", "orange");
+
 export default class Zoomer {
 
     constructor(ctx) {
@@ -7,7 +10,7 @@ export default class Zoomer {
         this.ctx = ctx;
     }
 
-    plotSegment(x1, y1, x2, y2, activeQ, width, height) {
+    plotSegment(x1, y1, x2, y2, gen_fact, width, height) {
         if (
             Math.min(x1, x2) > this.max_Ux || Math.max(x1, x2) < this.min_Ux ||
            Math.min(y1, y2) > this.max_Uy || Math.max(y1, y2) < this.min_Uy
@@ -24,7 +27,7 @@ export default class Zoomer {
         this.ctx.beginPath();
         this.ctx.moveTo(cx1, cy1);
         this.ctx.lineTo(cx2, cy2);
-        this.ctx.strokeStyle = activeQ ? 'blue' : 'gray';
+        this.ctx.strokeStyle = colorInterpolator(gen_fact)
         this.ctx.lineWidth = 2;
         this.ctx.stroke();
     }
