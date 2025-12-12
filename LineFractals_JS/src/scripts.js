@@ -122,3 +122,32 @@ document.getElementById('angleInput').addEventListener('change', (event) => {
         seg_collection.setSplittingAngle(Math.PI / angleDivisor);
     }
 });
+
+var dragging = false, start_offsetX, start_offsetY;
+
+
+document.getElementById("drawCanvas").addEventListener("mouseup", (event) => {
+    dragging = false
+})
+
+document.getElementById("drawCanvas").addEventListener("mousedown", (event) => {
+    dragging = true;
+    start_offsetX = event.offsetX; start_offsetY = event.offsetY;
+})
+
+
+document.getElementById("drawCanvas").addEventListener("mousemove", (event) => {
+    const threshold = 0.1;
+    const fact =210;
+    if(dragging) {
+        const dx = fact*(event.offsetX - start_offsetX)/canvas.width
+        const dy = fact*(event.offsetY - start_offsetY)/canvas.height
+        if(dx > -threshold || dx>threshold || dy<-threshold || dy>threshold) {
+            seg_collection.zoomer.moveViewport(-dx, dy)
+            drawSample()
+            start_offsetX = event.offsetX
+            start_offsetY = event.offsetY
+        }
+
+    }
+})
